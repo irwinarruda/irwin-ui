@@ -13,7 +13,7 @@ Chakra Petch, JetBrains Mono and IBM Plex Sans are under the SIL Open Font Licen
 
 ## Why Chakra Petch
 
-The wordmarks are drawn on a hexagonal grid: the bowls of `a`, `b`, `c` and `d` are cut at 60° instead of curved. Chakra Petch is the one common typeface whose round letters are cut at the corners the same way, so "Arruda" set in it reads as a sibling of the drawn `arruda`.
+The wordmarks are drawn on a hexagonal grid: the bowls of `a`, `b`, `c`, `d`, `g`, `o` and `p` are cut at 60° instead of curved. Chakra Petch is the one common typeface whose round letters are cut at the corners the same way, so "Arruda" set in it reads as a sibling of the drawn `arruda`.
 
 These were compared on the real pages and rejected:
 
@@ -36,7 +36,7 @@ Chakra Petch echoes the cut corners of the marks, and suits products for people 
 
 1. **Sentence case for titles.** Never set Chakra Petch in capitals or at 700: heavy or uppercase, it starts to read like a game.
 2. **Chakra Petch from 20 px up.** Below that, use the interface sans or the mono. Navigation tabs are the one exception, at 15 px and weight 500, because they act as headings for the page.
-3. **The hand-drawn lettering is not a font.** It has about eleven lowercase letters and exists only for marks.
+3. **The hand-drawn lettering is not a font.** It has nineteen lowercase letters and exists only for marks.
 4. **Hierarchy comes from size and weight; color marks the kind of text.** See [Reading surfaces](COLOR.md#reading-surfaces).
 
 ## Sizes

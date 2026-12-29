@@ -7,7 +7,7 @@ const Tones = ['dark', 'light', 'neutral'] as const;
 
 type Tone = (typeof Tones)[number];
 type Side = 'stem' | 'point' | 'bar' | 'diag' | 'tall' | 'arm' | 'open' | 'foot';
-type Glyph = { d: string; width: number; left: Side; right: Side; dot?: boolean };
+type Glyph = { d: string; width: number; left: Side; right: Side; dot?: boolean; drop?: number };
 type Shape = { d: string; width: number; after: Partial<Record<Side, number>>; before: Partial<Record<Side, number>> };
 type Colors = Record<Tone, { ink: string; fill: string }>;
 type Word = { text: string; chevron: boolean; shape?: Shape; swap?: string; ink: string; fill: string; dots?: 'one' | 'two' | 'ink' };
@@ -20,11 +20,16 @@ const Glyphs: Record<string, Glyph> = {
   c: { d: 'M93.53 -100H28.87L0 -50L28.87 0H93.53', width: 93.53, left: 'point', right: 'open' },
   d: { d: 'M93.53 -100H28.87L0 -50L28.87 0H93.53M93.53 -152V0', width: 93.53, left: 'point', right: 'stem' },
   f: { d: 'M30 0V-117.36L50 -152H80M0 -100H76', width: 80, left: 'bar', right: 'arm' },
+  g: { d: 'M93.53 -100H28.87L0 -50L28.87 0H93.53M93.53 -100V17.36L73.53 52H20', width: 93.53, left: 'point', right: 'stem', drop: 52 },
   h: { d: 'M0 -152V0M0 -100H50L78.87 -50V0', width: 78.87, left: 'stem', right: 'stem' },
   i: { d: 'M0 0V-100', width: 0, left: 'stem', right: 'stem', dot: true },
   l: { d: 'M0 -152V-34.64L20 0H40', width: 40, left: 'tall', right: 'foot' },
+  m: { d: 'M0 0V-100H94.87L123.74 -50V0M36 -94.8L61.87 -50V0', width: 123.74, left: 'stem', right: 'stem' },
   n: { d: 'M0 0V-100H50L78.87 -50V0', width: 78.87, left: 'stem', right: 'stem' },
+  o: { d: 'M28.87 -100H78.87L107.74 -50L78.87 0H28.87L0 -50Z', width: 107.74, left: 'point', right: 'point' },
+  p: { d: 'M0 52V-100H64.67L93.53 -50L64.67 0H0', width: 93.53, left: 'stem', right: 'point', drop: 52 },
   r: { d: 'M0 0V-65.36L20 -100H50', width: 50, left: 'stem', right: 'arm' },
+  s: { d: 'M81 -100H14.43L0 -75L14.43 -50H69.57L84 -25L69.57 0H3', width: 84, left: 'point', right: 'point' },
   t: { d: 'M30 -140V-34.64L50 0H80M0 -100H76', width: 80, left: 'bar', right: 'open' },
   u: { d: 'M0 -100V-50L28.87 0H78.87V-100', width: 78.87, left: 'stem', right: 'stem' },
   v: { d: 'M0 -100L57.73 0L115.47 -100', width: 115.47, left: 'diag', right: 'diag' },
@@ -94,6 +99,18 @@ const Floret: Shape = {
   after: { foot: 24, stem: 24, arm: 16, point: 20, open: 20, diag: 8 },
   before: { stem: 24, point: 20, bar: 20, diag: 18 },
 };
+const Leaf: Shape = {
+  d: 'M26.49 4.91Q22.99 10.98 35.38 10.05A77.2 77.2 0 0 0 87.44 -109.4A6 6 0 0 0 82.89 -112.03A77.2 77.2 0 0 0 5.47 -7.22Q10.86 3.98 14.36 -2.09L49.91 -63.65A7 7 0 0 1 62.03 -56.65Z',
+  width: 100.94,
+  after: Floret.after,
+  before: Floret.before,
+};
+const Parrot: Shape = {
+  d: 'M43.6 9.2L11.1 -26.2A50 50 0 0 1 48 -110H64A56 56 0 0 1 76.6 -108.56Q80 -107.7 80 -104.2V-23.5Q80 -20.9 78.2 -18.9L52.4 9.2Q48 14 43.6 9.2ZM58 -62A12 12 0 1 0 34 -62A12 12 0 1 0 58 -62ZM88 -101Q88 -104.6 91.5 -102.78A56 56 0 0 1 120 -54V-35A4 4 0 0 1 113 -32Q104 -45 91 -46Q88 -46.2 88 -49Z',
+  width: 120,
+  after: Bubble.after,
+  before: Bubble.before,
+};
 
 const Honey: Colors = {
   dark: { ink: '#F3E7CF', fill: '#F5A623' },
@@ -109,6 +126,11 @@ const Lilac: Colors = {
   dark: { ink: '#EDEBF3', fill: '#9F86F0' },
   light: { ink: '#22202B', fill: '#7A58CE' },
   neutral: { ink: '#7F7A8F', fill: '#7A58CE' },
+};
+const Foliage: Colors = {
+  dark: { ink: '#E8EAE4', fill: '#57BF5A' },
+  light: { ink: '#252721', fill: '#26942F' },
+  neutral: { ink: '#7F8278', fill: '#26942F' },
 };
 
 function number(value: number) {
@@ -135,6 +157,7 @@ function set(word: Word) {
   const paths: string[] = [];
   const solids: string[] = [];
   let firstDot = true;
+  let drop = 0;
   for (const char of word.text) {
     if (char === ' ') {
       x += WordSpace;
@@ -160,10 +183,11 @@ function set(word: Word) {
       firstDot = false;
     }
     x += glyph.width;
+    drop = Math.max(drop, glyph.drop ?? 0);
     previous = glyph.right;
   }
   const parts = [...(word.chevron ? [chevron(word.ink)] : []), ...(paths.length ? [strokes(word.ink, paths)] : []), ...solids];
-  return { body: parts.join('\n'), parts, right: previous === 'shape' ? x : x + 10 };
+  return { body: parts.join('\n'), parts, right: previous === 'shape' ? x : x + 10, drop };
 }
 
 function suffix(tone: Tone) {
@@ -178,8 +202,8 @@ function tile(label: string, inner: string, radius = 112): Drawing {
 function product(label: string, text: string, shape: Shape, colors: Colors, swap = 'o') {
   const center = (ChevronTip + LeadToShape + shape.width) / 2;
   const logo = (tone: Tone): Drawing => {
-    const { body, right } = set({ text, chevron: true, shape, swap, dots: 'ink', ...colors[tone] });
-    return { box: [-4, -166, right + 8, 187], label, body };
+    const { body, right, drop } = set({ text, chevron: true, shape, swap, dots: 'ink', ...colors[tone] });
+    return { box: [-4, -166, right + 8, 187 + drop], label, body };
   };
   const mark = (tone: Tone): Drawing => {
     const { body } = set({ text: swap, chevron: true, shape, swap, ...colors[tone] });
@@ -192,17 +216,24 @@ function product(label: string, text: string, shape: Shape, colors: Colors, swap
   const icon = tile(label, onTile(1.8, White));
   const files = (folder: string) =>
     Tones.flatMap((tone) => [file(`${folder}/logo${suffix(tone)}.svg`, logo(tone)), file(`${folder}/mark${suffix(tone)}.svg`, mark(tone))]);
-  return { logo, mark, onTile, icon, files };
+  const square = tile(label, onTile(1.8, White), 0);
+  return { logo, mark, onTile, icon, square, files };
 }
 
 function theme(mark: ReturnType<typeof product>, folder: string): Output[] {
   return [...mark.files(folder), file(`${folder}/icon.svg`, mark.icon)];
 }
 
+function app(mark: ReturnType<typeof product>, folder: string): Output[] {
+  return [...theme(mark, folder), file(`${folder}/icon-square.svg`, mark.square)];
+}
+
 const Favo = product('favo', 'favo', Hexagon, Honey);
 const Barro = product('barro', 'barro', Block, Clay);
 const Chatbot = product('The Chatbot', 'chatbot', Bubble, Clay);
 const Lila = product('lila', 'lila', Floret, Lilac, 'a');
+const Folha = product('folha', 'folha', Leaf, Foliage, 'a');
+const Mapagaio = product('mapagaio', 'mapagaio', Parrot, Foliage);
 
 const Irwin = {
   label: 'Irwin Arruda',
@@ -236,12 +267,7 @@ function chatbot(): Output[] {
     label: 'The Chatbot',
     body: `<rect width="1024" height="1024" fill="${Slate}"/>\n${Chatbot.onTile(2.3, Clay.dark.ink, 512)}`,
   };
-  return [
-    ...Chatbot.files('brand/chatbot'),
-    file('brand/chatbot/icon.svg', Chatbot.icon),
-    file('brand/chatbot/icon-square.svg', tile('The Chatbot', Chatbot.onTile(1.8, White), 0)),
-    file('brand/chatbot/avatar.svg', avatar),
-  ];
+  return [...app(Chatbot, 'brand/chatbot'), file('brand/chatbot/avatar.svg', avatar)];
 }
 
 function irwin(): Output[] {
@@ -260,6 +286,8 @@ function irwin(): Output[] {
   ];
 }
 
+const SheetScale = 80 / 187;
+
 function place({ box, body }: Drawing, x: number, y: number, height: number) {
   const width = (box[2] * height) / box[3];
   return `<svg x="${number(x)}" y="${number(y)}" width="${number(width)}" height="${number(height)}" viewBox="${box.map(number).join(' ')}">${body}</svg>`;
@@ -268,16 +296,15 @@ function place({ box, body }: Drawing, x: number, y: number, height: number) {
 function family(tone: 'dark' | 'light'): Output {
   const surface = tone === 'dark' ? Slate : '#F9FAFC';
   const edge = tone === 'dark' ? '#2C3136' : '#D2D6DB';
-  const logos = [Favo.logo(tone), Barro.logo(tone), Lila.logo(tone), Chatbot.logo(tone)];
-  const marks = [Favo.mark(tone), Barro.mark(tone), Lila.mark(tone), Chatbot.mark(tone), Irwin.monogramIA(tone)];
-  const icons = [Favo.icon, Barro.icon, Lila.icon, Chatbot.icon, Irwin.tileIA(112)];
-  const top = 92;
+  const logos = [Favo.logo(tone), Barro.logo(tone), Lila.logo(tone), Folha.logo(tone), Chatbot.logo(tone), Mapagaio.logo(tone), Irwin.wordmark('irwin arruda', tone)];
+  const marks = [Favo.mark(tone), Barro.mark(tone), Lila.mark(tone), Folha.mark(tone), Chatbot.mark(tone), Mapagaio.mark(tone), Irwin.monogramIA(tone)];
+  const icons = [Favo.icon, Barro.icon, Lila.icon, Folha.icon, Chatbot.icon, Mapagaio.icon, Irwin.tileIA(112)];
+  const top = 216;
   const framed = (icon: Drawing, x: number, y: number, size: number) =>
     `${place(icon, x, y, size)}<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${number(size * 0.22)}" fill="none" stroke="${edge}"/>`;
   const parts = [
-    `<rect x="0.5" y="0.5" width="1319" height="555" rx="20" fill="${surface}" stroke="${edge}"/>`,
-    ...logos.map((logo, row) => place(logo, 48, 36 + row * 96, 80)),
-    place(Irwin.wordmark('irwin arruda', tone), 48, 36 + logos.length * 96, 81.3),
+    `<rect x="0.5" y="0.5" width="1567" height="803" rx="20" fill="${surface}" stroke="${edge}"/>`,
+    ...logos.map((logo, row) => place(logo, 48, 36 + row * 104, logo.box[3] * SheetScale)),
     ...marks.map((mark, column) => place(mark, 660 + column * 124, top, 112)),
     ...icons.map((icon, column) => framed(icon, 668 + column * 124, top + 152, 96)),
     ...icons.map((icon, column) => framed(icon, 660 + column * 124, top + 276, 48)),
@@ -286,10 +313,10 @@ function family(tone: 'dark' | 'light'): Output {
     ...marks.map((mark, column) => place(mark, 660 + column * 62, top + 356, 56)),
     ...marks.map((mark, column) => place(mark, 660 + marks.length * 62 + 20 + column * 40, top + 368, 32)),
   ];
-  const label = 'The marks of Favo, Barro, Lila, The Chatbot and Irwin Arruda, with their small marks and icons';
-  return file(`assets/family-${tone}.svg`, { box: [0, 0, 1320, 556], label, body: parts.join('\n') });
+  const label = 'The marks of Favo, Barro, Lila, Folha, The Chatbot, Mapagaio and Irwin Arruda, with their small marks and icons';
+  return file(`assets/family-${tone}.svg`, { box: [0, 0, 1568, 804], label, body: parts.join('\n') });
 }
 
 export function brand(): Output[] {
-  return [...theme(Favo, 'brand/favo'), ...theme(Barro, 'brand/barro'), ...theme(Lila, 'brand/lila'), ...chatbot(), ...irwin(), family('dark'), family('light')];
+  return [...theme(Favo, 'brand/favo'), ...theme(Barro, 'brand/barro'), ...theme(Lila, 'brand/lila'), ...theme(Folha, 'brand/folha'), ...chatbot(), ...app(Mapagaio, 'brand/mapagaio'), ...irwin(), family('dark'), family('light')];
 }

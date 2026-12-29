@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const Root = join(import.meta.dir, '..');
-const Chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const IsMac = process.platform === 'darwin';
+const Chrome = process.env.CHROME ?? (IsMac ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/google-chrome');
 const IcoSizes = [16, 32, 48];
 
 type Job = { source: string; size: number; pngs: [string, number][]; ico?: string };
@@ -27,6 +28,8 @@ export const Jobs: Job[] = [
     size: 1024,
     pngs: [1024, 640, 512, 256, 120].map((size): [string, number] => [`brand/chatbot/avatar-${size}.png`, size]),
   },
+  { source: 'brand/mapagaio/icon.svg', size: 512, pngs: [['brand/mapagaio/icon-512.png', 512]], ico: 'brand/mapagaio/favicon.ico' },
+  { source: 'brand/mapagaio/icon-square.svg', size: 512, pngs: [['brand/mapagaio/apple-touch-icon.png', 180]] },
 ];
 
 function run(command: string[]) {
@@ -53,8 +56,11 @@ function screenshot(source: string, size: number, out: string, work: string) {
   ]);
 }
 
-function resize(from: string, size: number, to: string) {
-  run(['sips', '-z', String(size), String(size), from, '--out', to]);
+// macOS scales the full render down with sips. Elsewhere Chrome draws the SVG again at the target size.
+function draw(job: Job, full: string, size: number, to: string, work: string) {
+  if (size === job.size) copyFileSync(full, to);
+  else if (IsMac) run(['sips', '-z', String(size), String(size), full, '--out', to]);
+  else screenshot(job.source, size, to, work);
 }
 
 function ico(pngs: string[], out: string) {
@@ -78,20 +84,20 @@ function ico(pngs: string[], out: string) {
 }
 
 if (import.meta.main) {
+  const names = process.argv.slice(2);
   const work = mkdtempSync(join(tmpdir(), 'irwin-ui-'));
   try {
-    for (const job of Jobs) {
+    for (const job of Jobs.filter(({ source }) => names.length === 0 || names.some((name) => source.startsWith(`brand/${name}/`)))) {
       const full = join(work, 'full.png');
       screenshot(job.source, job.size, full, work);
       for (const [path, size] of job.pngs) {
-        if (size === job.size) copyFileSync(full, join(Root, path));
-        else resize(full, size, join(Root, path));
+        draw(job, full, size, join(Root, path), work);
         console.log(`wrote ${path}`);
       }
       if (job.ico) {
         const sizes = IcoSizes.map((size) => {
           const path = join(work, `ico-${size}.png`);
-          resize(full, size, path);
+          draw(job, full, size, path, work);
           return path;
         });
         ico(sizes, join(Root, job.ico));
