@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -166 1081.57 239" role="img" aria-label="mapagaio">
+<title>mapagaio</title>
+<path d="M13 -104L44.18 -50L13 4" fill="none" stroke="#E8EAE4" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="#E8EAE4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="translate(128.18 0)" d="M0 0V-100H94.87L123.74 -50V0M36 -94.8L61.87 -50V0"/>
+  <path transform="translate(285.92 0)" d="M93.53 -100H28.87L0 -50L28.87 0H93.53M93.53 -100V0"/>
+  <path transform="translate(417.45 0)" d="M0 52V-100H64.67L93.53 -50L64.67 0H0"/>
+  <path transform="translate(540.98 0)" d="M93.53 -100H28.87L0 -50L28.87 0H93.53M93.53 -100V0"/>
+  <path transform="translate(668.51 0)" d="M93.53 -100H28.87L0 -50L28.87 0H93.53M93.53 -100V17.36L73.53 52H20"/>
+  <path transform="translate(796.04 0)" d="M93.53 -100H28.87L0 -50L28.87 0H93.53M93.53 -100V0"/>
+  <path transform="translate(927.57 0)" d="M0 0V-100"/>
+</g>
+<rect x="912.57" y="-153" width="30" height="30" rx="7" fill="#E8EAE4"/>
+<path transform="translate(953.57 0)" d="M43.6 9.2L11.1 -26.2A50 50 0 0 1 48 -110H64A56 56 0 0 1 76.6 -108.56Q80 -107.7 80 -104.2V-23.5Q80 -20.9 78.2 -18.9L52.4 9.2Q48 14 43.6 9.2ZM58 -62A12 12 0 1 0 34 -62A12 12 0 1 0 58 -62ZM88 -101Q88 -104.6 91.5 -102.78A56 56 0 0 1 120 -54V-35A4 4 0 0 1 113 -32Q104 -45 91 -46Q88 -46.2 88 -49Z" fill="#57BF5A"/>
+</svg>

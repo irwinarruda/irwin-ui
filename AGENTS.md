@@ -1,6 +1,6 @@
 # irwin-ui
 
-irwin-ui is Irwin Arruda's design system: the standards his sites, apps and tools follow, and the marks of Favo, Barro, Lila, The Chatbot and Irwin Arruda. It holds no palette. Themes do that: [barro-theme](https://github.com/irwinarruda/barro-theme), [favo-theme](https://github.com/irwinarruda/favo-theme) and [lila-theme](https://github.com/irwinarruda/lila-theme) are products of their own, and each stays complete without this repository.
+irwin-ui is Irwin Arruda's design system: the standards his sites, apps and tools follow, and the marks of Favo, Barro, Lila, Folha, The Chatbot, Mapagaio and Irwin Arruda. It holds no palette. Themes do that: [barro-theme](https://github.com/irwinarruda/barro-theme), [favo-theme](https://github.com/irwinarruda/favo-theme), [lila-theme](https://github.com/irwinarruda/lila-theme) and [folha-theme](https://github.com/irwinarruda/folha-theme) are products of their own, and each stays complete without this repository.
 
 ## Commands
 
@@ -8,7 +8,7 @@ Use Bun `1.3.14`. There are no dependencies.
 
 - `bun run build` writes every SVG in `brand/` and `assets/` from `src/brand.ts`.
 - `bun run check` fails when a generated file is stale, when a PNG or ICO is missing, or when the spacing table stops setting Favo's logo as it was drawn by hand. CI runs it on every push and pull request.
-- `bun run render` redraws every PNG and ICO in `brand/` from its SVG. It needs macOS and Google Chrome, and is run by hand after a mark changes.
+- `bun run render` redraws every PNG and ICO in `brand/` from its SVG, or one mark's with its folder name, as in `bun run render mapagaio`. It needs Google Chrome, on macOS or Linux, and is run by hand after a mark changes.
 
 ## Where things live
 

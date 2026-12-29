@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -166 646.73 187" role="img" aria-label="folha">
+<title>folha</title>
+<path d="M13 -104L44.18 -50L13 4" fill="none" stroke="#252721" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="#252721" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="translate(113.18 0)" d="M30 0V-117.36L50 -152H80M0 -100H76"/>
+  <path transform="translate(211.18 0)" d="M28.87 -100H78.87L107.74 -50L78.87 0H28.87L0 -50Z"/>
+  <path transform="translate(360.92 0)" d="M0 -152V-34.64L20 0H40"/>
+  <path transform="translate(434.92 0)" d="M0 -152V0M0 -100H50L78.87 -50V0"/>
+</g>
+<path transform="translate(537.79 0)" d="M26.49 4.91Q22.99 10.98 35.38 10.05A77.2 77.2 0 0 0 87.44 -109.4A6 6 0 0 0 82.89 -112.03A77.2 77.2 0 0 0 5.47 -7.22Q10.86 3.98 14.36 -2.09L49.91 -63.65A7 7 0 0 1 62.03 -56.65Z" fill="#26942F"/>
+</svg>
